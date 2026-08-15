@@ -30,7 +30,12 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
   DateTime? _targetDate;
   
   String _preferredTime = 'Anytime';
+  
+  // Routine configuration
+  String _routineType = 'frequency'; // 'frequency' or 'days'
   double _frequency = 3;
+  final List<String> _selectedDays = [];
+  int _targetDuration = 30; // minutes
 
   @override
   void dispose() {
@@ -50,8 +55,13 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
         ..targetDate = _targetDate
         ..status = 'active'
         ..progress = 0.0
-        ..preferredTime = _preferredTime
-        ..frequency = _frequency.toInt().toString();
+        ..routine = (Routine()
+          ..routineType = _routineType
+          ..frequencyPerWeek = _routineType == 'frequency' ? _frequency.toInt() : null
+          ..preferredDays = _routineType == 'days' ? _selectedDays : null
+          ..preferredTime = _preferredTime
+          ..targetDurationMinutes = _targetDuration
+        );
 
       await ref.read(goalRepositoryProvider).saveGoal(newGoal);
       
@@ -142,6 +152,50 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
             
             const SizedBox(height: 32),
             _buildSectionHeader('Routine'),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'frequency', label: Text('Frequency')),
+                ButtonSegment(value: 'days', label: Text('Specific Days')),
+              ],
+              selected: {_routineType},
+              onSelectionChanged: (Set<String> newSelection) {
+                setState(() => _routineType = newSelection.first);
+              },
+            ),
+            const SizedBox(height: 16),
+            if (_routineType == 'frequency') ...[
+              Text('Frequency: ${_frequency.toInt()} times per week', style: const TextStyle(fontSize: 16)),
+              Slider(
+                value: _frequency,
+                min: 1,
+                max: 7,
+                divisions: 6,
+                onChanged: (val) => setState(() => _frequency = val),
+              ),
+            ] else ...[
+              const Text('Select Days:', style: TextStyle(fontSize: 16)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) {
+                  final isSelected = _selectedDays.contains(day);
+                  return FilterChip(
+                    label: Text(day),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedDays.add(day);
+                        } else {
+                          _selectedDays.remove(day);
+                        }
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+            const SizedBox(height: 24),
             DropdownButtonFormField<String>(
               initialValue: _preferredTime,
               decoration: _inputDecoration('Preferred Time'),
@@ -150,13 +204,12 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
               onChanged: (val) => setState(() => _preferredTime = val!),
             ),
             const SizedBox(height: 16),
-            Text('Frequency: ${_frequency.toInt()} times per week', style: const TextStyle(fontSize: 16)),
-            Slider(
-              value: _frequency,
-              min: 1,
-              max: 7,
-              divisions: 6,
-              onChanged: (val) => setState(() => _frequency = val),
+            DropdownButtonFormField<int>(
+              initialValue: _targetDuration,
+              decoration: _inputDecoration('Target Duration'),
+              items: [15, 30, 45, 60, 90, 120]
+                  .map((m) => DropdownMenuItem(value: m, child: Text('$m minutes'))).toList(),
+              onChanged: (val) => setState(() => _targetDuration = val!),
             ),
             const SizedBox(height: 48),
             FilledButton(
