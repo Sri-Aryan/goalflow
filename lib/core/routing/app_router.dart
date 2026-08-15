@@ -9,11 +9,26 @@ import '../../features/goals/presentation/goal_details_screen.dart';
 import '../../features/actions/presentation/create_action_screen.dart';
 import '../../features/reflections/presentation/weekly_reflection_screen.dart';
 import '../../features/schedule/presentation/schedule_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/password_reset_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/login', // Set initial route to login
     routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (context, state) => const PasswordResetScreen(),
+      ),
       GoRoute(
         path: '/',
         builder: (context, state) => const SplashScreen(),
