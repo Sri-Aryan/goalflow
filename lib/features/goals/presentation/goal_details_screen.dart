@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../data/goal_repository.dart';
 import '../data/milestone_repository.dart';
 import '../../actions/data/action_repository.dart';
 import '../domain/goal.dart';
 import '../domain/milestone.dart';
 import '../../actions/domain/action_item.dart';
-import 'package:go_router/go_router.dart';
+import '../application/progress_service.dart';
 
 final goalDetailsProvider = FutureProvider.family.autoDispose<Goal?, int>((ref, id) async {
   return ref.watch(goalRepositoryProvider).getGoalById(id);
@@ -29,22 +30,84 @@ class GoalDetailsScreen extends ConsumerWidget {
     final goalAsync = ref.watch(goalDetailsProvider(goalId));
     final milestonesAsync = ref.watch(goalMilestonesProvider(goalId));
     final actionsAsync = ref.watch(goalActionsProvider(goalId));
+    final progressService = ref.watch(progressServiceProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Goal Breakdown'),
+        title: const Text('Goal Details'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Edit coming soon')));
+            },
+          ),
+        ],
       ),
       body: goalAsync.when(
         data: (goal) {
           if (goal == null) return const Center(child: Text('Goal not found'));
           
+          final actions = actionsAsync.value ?? [];
+          final status = progressService.calculateGoalStatus(goal, actions);
+          final completedActions = actions.where((a) => a.status == 'completed').length;
+          final totalActions = actions.length;
+          final progressPercent = totalActions > 0 ? (completedActions / totalActions) : 0.0;
+
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
               Text(goal.title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(goal.description, style: TextStyle(color: Colors.grey.shade600, fontSize: 16)),
+              const SizedBox(height: 16),
+
+              // Status and Progress
+              Card(
+                elevation: 0,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Status: $status', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text('${(progressPercent * 100).toInt()}%'),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(value: progressPercent, borderRadius: BorderRadius.circular(8)),
+                    ],
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 32),
+              
+              // Routine Section
+              if (goal.routine != null) ...[
+                Text('Routine', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.2),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Type: ${goal.routine!.routineType == 'frequency' ? '${goal.routine!.frequencyPerWeek}x / week' : goal.routine!.preferredDays?.join(', ')}'),
+                        Text('Preferred Time: ${goal.routine!.preferredTime}'),
+                        Text('Duration: ${goal.routine!.targetDurationMinutes} mins'),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+              ],
               
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -90,10 +153,10 @@ class GoalDetailsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               actionsAsync.when(
-                data: (actions) {
-                  if (actions.isEmpty) return const Text('No actions yet. What is the next step?');
+                data: (actionsList) {
+                  if (actionsList.isEmpty) return const Text('No actions yet. What is the next step?');
                   return Column(
-                    children: actions.map((a) => Card(
+                    children: actionsList.map((a) => Card(
                       elevation: 0,
                       color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                       child: ListTile(
