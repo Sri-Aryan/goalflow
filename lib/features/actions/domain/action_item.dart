@@ -18,4 +18,5 @@ class ActionItem {
   
   late String priority; // 'low', 'medium', 'high'
   late String status; // 'upcoming', 'in_progress', 'completed', 'missed', 'skipped'
+  DateTime? completedAt;
 }
