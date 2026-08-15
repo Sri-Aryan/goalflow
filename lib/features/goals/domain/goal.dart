@@ -19,7 +19,14 @@ class Goal {
   late double progress; // 0.0 to 1.0
 
   // Optional personalization
-  String? preferredDays;
+  Routine? routine;
+}
+
+@embedded
+class Routine {
+  String? routineType; // 'frequency' or 'days'
+  int? frequencyPerWeek;
+  List<String>? preferredDays;
   String? preferredTime;
-  String? frequency;
+  int? targetDurationMinutes;
 }
