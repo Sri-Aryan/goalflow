@@ -7,6 +7,8 @@ import '../../features/home/presentation/home_dashboard.dart';
 import '../../features/goals/presentation/create_goal_screen.dart';
 import '../../features/goals/presentation/goal_details_screen.dart';
 import '../../features/actions/presentation/create_action_screen.dart';
+import '../../features/reflections/presentation/weekly_reflection_screen.dart';
+import '../../features/schedule/presentation/schedule_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -41,6 +43,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final goalId = state.extra as int;
           return CreateActionScreen(goalId: goalId);
         },
+      ),
+      GoRoute(
+        path: '/reflection',
+        builder: (context, state) => const WeeklyReflectionScreen(),
+      ),
+      GoRoute(
+        path: '/schedule',
+        builder: (context, state) => const ScheduleScreen(),
       ),
     ],
   );
