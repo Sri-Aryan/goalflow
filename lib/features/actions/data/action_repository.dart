@@ -26,4 +26,8 @@ class ActionRepository {
   Future<List<ActionItem>> getActionsForMilestone(int milestoneId) async {
     return await _isar.actionItems.filter().milestoneIdEqualTo(milestoneId).findAll();
   }
+
+  Future<List<ActionItem>> getAllActions() async {
+    return await _isar.actionItems.where().findAll();
+  }
 }

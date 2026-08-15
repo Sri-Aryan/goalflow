@@ -17,48 +17,53 @@ const ActionItemSchema = CollectionSchema(
   name: r'ActionItem',
   id: 1916725859023885483,
   properties: {
-    r'description': PropertySchema(
+    r'completedAt': PropertySchema(
       id: 0,
+      name: r'completedAt',
+      type: IsarType.dateTime,
+    ),
+    r'description': PropertySchema(
+      id: 1,
       name: r'description',
       type: IsarType.string,
     ),
     r'dueDate': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'dueDate',
       type: IsarType.dateTime,
     ),
     r'estimatedDurationMinutes': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'estimatedDurationMinutes',
       type: IsarType.long,
     ),
     r'goalId': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'goalId',
       type: IsarType.long,
     ),
     r'milestoneId': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'milestoneId',
       type: IsarType.long,
     ),
     r'preferredTime': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'preferredTime',
       type: IsarType.string,
     ),
     r'priority': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'priority',
       type: IsarType.string,
     ),
     r'status': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'status',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'title',
       type: IsarType.string,
     )
@@ -107,15 +112,16 @@ void _actionItemSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.description);
-  writer.writeDateTime(offsets[1], object.dueDate);
-  writer.writeLong(offsets[2], object.estimatedDurationMinutes);
-  writer.writeLong(offsets[3], object.goalId);
-  writer.writeLong(offsets[4], object.milestoneId);
-  writer.writeString(offsets[5], object.preferredTime);
-  writer.writeString(offsets[6], object.priority);
-  writer.writeString(offsets[7], object.status);
-  writer.writeString(offsets[8], object.title);
+  writer.writeDateTime(offsets[0], object.completedAt);
+  writer.writeString(offsets[1], object.description);
+  writer.writeDateTime(offsets[2], object.dueDate);
+  writer.writeLong(offsets[3], object.estimatedDurationMinutes);
+  writer.writeLong(offsets[4], object.goalId);
+  writer.writeLong(offsets[5], object.milestoneId);
+  writer.writeString(offsets[6], object.preferredTime);
+  writer.writeString(offsets[7], object.priority);
+  writer.writeString(offsets[8], object.status);
+  writer.writeString(offsets[9], object.title);
 }
 
 ActionItem _actionItemDeserialize(
@@ -125,16 +131,17 @@ ActionItem _actionItemDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = ActionItem();
-  object.description = reader.readStringOrNull(offsets[0]);
-  object.dueDate = reader.readDateTimeOrNull(offsets[1]);
-  object.estimatedDurationMinutes = reader.readLongOrNull(offsets[2]);
-  object.goalId = reader.readLong(offsets[3]);
+  object.completedAt = reader.readDateTimeOrNull(offsets[0]);
+  object.description = reader.readStringOrNull(offsets[1]);
+  object.dueDate = reader.readDateTimeOrNull(offsets[2]);
+  object.estimatedDurationMinutes = reader.readLongOrNull(offsets[3]);
+  object.goalId = reader.readLong(offsets[4]);
   object.id = id;
-  object.milestoneId = reader.readLongOrNull(offsets[4]);
-  object.preferredTime = reader.readStringOrNull(offsets[5]);
-  object.priority = reader.readString(offsets[6]);
-  object.status = reader.readString(offsets[7]);
-  object.title = reader.readString(offsets[8]);
+  object.milestoneId = reader.readLongOrNull(offsets[5]);
+  object.preferredTime = reader.readStringOrNull(offsets[6]);
+  object.priority = reader.readString(offsets[7]);
+  object.status = reader.readString(offsets[8]);
+  object.title = reader.readString(offsets[9]);
   return object;
 }
 
@@ -146,22 +153,24 @@ P _actionItemDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readStringOrNull(offset)) as P;
-    case 1:
       return (reader.readDateTimeOrNull(offset)) as P;
-    case 2:
-      return (reader.readLongOrNull(offset)) as P;
-    case 3:
-      return (reader.readLong(offset)) as P;
-    case 4:
-      return (reader.readLongOrNull(offset)) as P;
-    case 5:
+    case 1:
       return (reader.readStringOrNull(offset)) as P;
+    case 2:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 3:
+      return (reader.readLongOrNull(offset)) as P;
+    case 4:
+      return (reader.readLong(offset)) as P;
+    case 5:
+      return (reader.readLongOrNull(offset)) as P;
     case 6:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 7:
       return (reader.readString(offset)) as P;
     case 8:
+      return (reader.readString(offset)) as P;
+    case 9:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -259,6 +268,80 @@ extension ActionItemQueryWhere
 
 extension ActionItemQueryFilter
     on QueryBuilder<ActionItem, ActionItem, QFilterCondition> {
+  QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
+      completedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'completedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
+      completedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'completedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
+      completedAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'completedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
+      completedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'completedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
+      completedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'completedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
+      completedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'completedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<ActionItem, ActionItem, QAfterFilterCondition>
       descriptionIsNull() {
     return QueryBuilder.apply(this, (query) {
@@ -1297,6 +1380,18 @@ extension ActionItemQueryLinks
 
 extension ActionItemQuerySortBy
     on QueryBuilder<ActionItem, ActionItem, QSortBy> {
+  QueryBuilder<ActionItem, ActionItem, QAfterSortBy> sortByCompletedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterSortBy> sortByCompletedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completedAt', Sort.desc);
+    });
+  }
+
   QueryBuilder<ActionItem, ActionItem, QAfterSortBy> sortByDescription() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'description', Sort.asc);
@@ -1410,6 +1505,18 @@ extension ActionItemQuerySortBy
 
 extension ActionItemQuerySortThenBy
     on QueryBuilder<ActionItem, ActionItem, QSortThenBy> {
+  QueryBuilder<ActionItem, ActionItem, QAfterSortBy> thenByCompletedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActionItem, ActionItem, QAfterSortBy> thenByCompletedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completedAt', Sort.desc);
+    });
+  }
+
   QueryBuilder<ActionItem, ActionItem, QAfterSortBy> thenByDescription() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'description', Sort.asc);
@@ -1535,6 +1642,12 @@ extension ActionItemQuerySortThenBy
 
 extension ActionItemQueryWhereDistinct
     on QueryBuilder<ActionItem, ActionItem, QDistinct> {
+  QueryBuilder<ActionItem, ActionItem, QDistinct> distinctByCompletedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'completedAt');
+    });
+  }
+
   QueryBuilder<ActionItem, ActionItem, QDistinct> distinctByDescription(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1602,6 +1715,12 @@ extension ActionItemQueryProperty
   QueryBuilder<ActionItem, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<ActionItem, DateTime?, QQueryOperations> completedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'completedAt');
     });
   }
 
