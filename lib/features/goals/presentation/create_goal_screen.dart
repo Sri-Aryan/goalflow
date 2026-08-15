@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../domain/goal.dart';
 import '../data/goal_repository.dart';
+import '../../../core/widgets/gradient_button.dart';
+import '../../../core/theme/app_theme.dart';
 
 class CreateGoalScreen extends ConsumerStatefulWidget {
   const CreateGoalScreen({super.key});
@@ -76,12 +78,6 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create New Goal'),
-        actions: [
-          TextButton(
-            onPressed: _saveGoal,
-            child: const Text('Save', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          ),
-        ],
       ),
       body: Form(
         key: _formKey,
@@ -89,137 +85,181 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
           padding: const EdgeInsets.all(24.0),
           children: [
             _buildSectionHeader('Basics'),
-            TextFormField(
-              controller: _titleController,
-              decoration: _inputDecoration('Goal Title (e.g. Learn Spanish)'),
-              validator: (val) => val == null || val.isEmpty ? 'Please enter a title' : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _descController,
-              maxLines: 3,
-              decoration: _inputDecoration('Description / Why it matters'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _titleController,
+                      decoration: const InputDecoration(labelText: 'Goal Title (e.g. Learn Spanish)'),
+                      validator: (val) => val == null || val.isEmpty ? 'Please enter a title' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _descController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(labelText: 'Description / Why it matters'),
+                    ),
+                  ],
+                ),
+              ),
             ),
             
             const SizedBox(height: 32),
             _buildSectionHeader('Details'),
-            DropdownButtonFormField<String>(
-              initialValue: _category,
-              decoration: _inputDecoration('Category'),
-              items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-              onChanged: (val) => setState(() => _category = val!),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _priority,
-              decoration: _inputDecoration('Priority'),
-              items: _priorities.map((p) => DropdownMenuItem(value: p, child: Text(p.toUpperCase()))).toList(),
-              onChanged: (val) => setState(() => _priority = val!),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: _category,
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                      onChanged: (val) => setState(() => _category = val!),
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      initialValue: _priority,
+                      decoration: const InputDecoration(labelText: 'Priority'),
+                      items: _priorities.map((p) => DropdownMenuItem(value: p, child: Text(p.toUpperCase()))).toList(),
+                      onChanged: (val) => setState(() => _priority = val!),
+                    ),
+                  ],
+                ),
+              ),
             ),
             
             const SizedBox(height: 32),
             _buildSectionHeader('Timeline'),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Start Date'),
-              subtitle: Text('${_startDate.toLocal()}'.split(' ')[0]),
-              trailing: const Icon(Icons.calendar_today),
-              onTap: () async {
-                final date = await showDatePicker(
-                  context: context,
-                  initialDate: _startDate,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100),
-                );
-                if (date != null) setState(() => _startDate = date);
-              },
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Target Date (Optional)'),
-              subtitle: Text(_targetDate == null ? 'None' : '${_targetDate!.toLocal()}'.split(' ')[0]),
-              trailing: const Icon(Icons.calendar_today),
-              onTap: () async {
-                final date = await showDatePicker(
-                  context: context,
-                  initialDate: _targetDate ?? DateTime.now().add(const Duration(days: 30)),
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2100),
-                );
-                if (date != null) setState(() => _targetDate = date);
-              },
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Column(
+                  children: [
+                    ListTile(
+                      title: const Text('Start Date'),
+                      subtitle: Text('${_startDate.toLocal()}'.split(' ')[0]),
+                      trailing: const Icon(Icons.calendar_today, color: AppTheme.primary),
+                      onTap: () async {
+                        final date = await showDatePicker(
+                          context: context,
+                          initialDate: _startDate,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
+                        );
+                        if (date != null) setState(() => _startDate = date);
+                      },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      title: const Text('Target Date (Optional)'),
+                      subtitle: Text(_targetDate == null ? 'None' : '${_targetDate!.toLocal()}'.split(' ')[0]),
+                      trailing: const Icon(Icons.calendar_today, color: AppTheme.primary),
+                      onTap: () async {
+                        final date = await showDatePicker(
+                          context: context,
+                          initialDate: _targetDate ?? DateTime.now().add(const Duration(days: 30)),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime(2100),
+                        );
+                        if (date != null) setState(() => _targetDate = date);
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
             
             const SizedBox(height: 32),
             _buildSectionHeader('Routine'),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'frequency', label: Text('Frequency')),
-                ButtonSegment(value: 'days', label: Text('Specific Days')),
-              ],
-              selected: {_routineType},
-              onSelectionChanged: (Set<String> newSelection) {
-                setState(() => _routineType = newSelection.first);
-              },
-            ),
-            const SizedBox(height: 16),
-            if (_routineType == 'frequency') ...[
-              Text('Frequency: ${_frequency.toInt()} times per week', style: const TextStyle(fontSize: 16)),
-              Slider(
-                value: _frequency,
-                min: 1,
-                max: 7,
-                divisions: 6,
-                onChanged: (val) => setState(() => _frequency = val),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'frequency', label: Text('Frequency')),
+                        ButtonSegment(value: 'days', label: Text('Specific Days')),
+                      ],
+                      selected: {_routineType},
+                      onSelectionChanged: (Set<String> newSelection) {
+                        setState(() => _routineType = newSelection.first);
+                      },
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.selected)) {
+                            return AppTheme.primary.withValues(alpha: 0.1);
+                          }
+                          return AppTheme.surface;
+                        }),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    if (_routineType == 'frequency') ...[
+                      Text('Frequency: ${_frequency.toInt()} times per week', style: Theme.of(context).textTheme.bodyLarge),
+                      Slider(
+                        value: _frequency,
+                        min: 1,
+                        max: 7,
+                        divisions: 6,
+                        activeColor: AppTheme.primary,
+                        inactiveColor: AppTheme.primary.withValues(alpha: 0.2),
+                        onChanged: (val) => setState(() => _frequency = val),
+                      ),
+                    ] else ...[
+                      Text('Select Days:', style: Theme.of(context).textTheme.bodyLarge),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 8,
+                        children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) {
+                          final isSelected = _selectedDays.contains(day);
+                          return FilterChip(
+                            label: Text(day),
+                            selected: isSelected,
+                            onSelected: (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _selectedDays.add(day);
+                                } else {
+                                  _selectedDays.remove(day);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    DropdownButtonFormField<String>(
+                      initialValue: _preferredTime,
+                      decoration: const InputDecoration(labelText: 'Preferred Time'),
+                      items: ['Morning', 'Afternoon', 'Evening', 'Night', 'Anytime']
+                          .map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+                      onChanged: (val) => setState(() => _preferredTime = val!),
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      initialValue: _targetDuration,
+                      decoration: const InputDecoration(labelText: 'Target Duration'),
+                      items: [15, 30, 45, 60, 90, 120]
+                          .map((m) => DropdownMenuItem(value: m, child: Text('$m minutes'))).toList(),
+                      onChanged: (val) => setState(() => _targetDuration = val!),
+                    ),
+                  ],
+                ),
               ),
-            ] else ...[
-              const Text('Select Days:', style: TextStyle(fontSize: 16)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) {
-                  final isSelected = _selectedDays.contains(day);
-                  return FilterChip(
-                    label: Text(day),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedDays.add(day);
-                        } else {
-                          _selectedDays.remove(day);
-                        }
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-            ],
-            const SizedBox(height: 24),
-            DropdownButtonFormField<String>(
-              initialValue: _preferredTime,
-              decoration: _inputDecoration('Preferred Time'),
-              items: ['Morning', 'Afternoon', 'Evening', 'Night', 'Anytime']
-                  .map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-              onChanged: (val) => setState(() => _preferredTime = val!),
             ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<int>(
-              initialValue: _targetDuration,
-              decoration: _inputDecoration('Target Duration'),
-              items: [15, 30, 45, 60, 90, 120]
-                  .map((m) => DropdownMenuItem(value: m, child: Text('$m minutes'))).toList(),
-              onChanged: (val) => setState(() => _targetDuration = val!),
-            ),
+            
             const SizedBox(height: 48),
-            FilledButton(
+            GradientButton(
               onPressed: _saveGoal,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              child: const Text('Create Goal', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: const Text('Create Goal'),
             ),
+            const SizedBox(height: 32),
           ],
         ),
       ),
@@ -228,22 +268,10 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
+      padding: const EdgeInsets.only(bottom: 16.0, left: 8.0),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      filled: true,
-      fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
+        style: Theme.of(context).textTheme.titleLarge,
       ),
     );
   }

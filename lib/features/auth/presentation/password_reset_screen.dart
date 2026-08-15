@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/widgets/gradient_button.dart';
-import '../../../core/theme/app_theme.dart';
 
 class PasswordResetScreen extends StatefulWidget {
   const PasswordResetScreen({super.key});
@@ -43,7 +42,8 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               const Icon(
                 Icons.lock_reset,
                 size: 80,
-                color: AppTheme.primary,
+                // Hardcoded primary color fallback just in case
+                color: Color(0xFF2E6F40), 
               ),
               const SizedBox(height: 24),
               Text(

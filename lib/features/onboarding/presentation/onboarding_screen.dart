@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/widgets/gradient_button.dart';
+import '../../../core/theme/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -34,7 +36,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _nextPage() {
-    // Validate current page before moving next
     if (_currentIndex == 0 && _nameController.text.trim().isEmpty) {
       _showError('Please enter your name');
       return;
@@ -79,7 +80,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -120,8 +120,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               height: 6,
               decoration: BoxDecoration(
                 color: index <= _currentIndex 
-                  ? Theme.of(context).colorScheme.primary 
-                  : Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                  ? AppTheme.primaryLight
+                  : AppTheme.textSecondary.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -150,17 +150,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           else
             const SizedBox(width: 64),
             
-          FilledButton(
-            onPressed: _nextPage,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+          SizedBox(
+            width: 160,
+            child: GradientButton(
+              onPressed: _nextPage,
+              child: Text(
+                _currentIndex == _totalPages - 1 ? 'Get Started' : 'Continue',
               ),
-            ),
-            child: Text(
-              _currentIndex == _totalPages - 1 ? 'Get Started' : 'Continue',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -173,44 +169,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildPage1Welcome() {
     return _FadeInPage(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.all(24.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'Let\'s get to know you.',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 32),
-            _buildLabel('What should we call you?'),
-            TextField(
-              controller: _nameController,
-              decoration: _inputDecoration('Your preferred name'),
-              style: const TextStyle(fontSize: 18),
-            ),
-            const SizedBox(height: 48),
-            _buildLabel('What is your main objective right now?'),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                'Health & Fitness',
-                'Career & Business',
-                'Learning & Skills',
-                'Personal Finance',
-                'Mental Wellbeing',
-                'Relationships'
-              ].map((obj) => ChoiceChip(
-                label: Text(obj),
-                selected: _mainObjective == obj,
-                onSelected: (selected) {
-                  setState(() => _mainObjective = selected ? obj : null);
-                },
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              )).toList(),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel('What should we call you?'),
+                    TextField(
+                      controller: _nameController,
+                      decoration: const InputDecoration(hintText: 'Your preferred name'),
+                    ),
+                    const SizedBox(height: 32),
+                    _buildLabel('What is your main objective right now?'),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        'Health & Fitness',
+                        'Career & Business',
+                        'Learning & Skills',
+                        'Personal Finance',
+                        'Mental Wellbeing',
+                        'Relationships'
+                      ].map((obj) => ChoiceChip(
+                        label: Text(obj),
+                        selected: _mainObjective == obj,
+                        onSelected: (selected) {
+                          setState(() => _mainObjective = selected ? obj : null);
+                        },
+                      )).toList(),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -221,40 +223,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildPage2TheGoal() {
     return _FadeInPage(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.all(24.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'Set your intention.',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 32),
-            _buildLabel('What is one specific goal you have?'),
-            TextField(
-              controller: _goalController,
-              maxLines: 2,
-              decoration: _inputDecoration('e.g., Run 5km without stopping, Read 12 books, Learn basic Spanish'),
-              style: const TextStyle(fontSize: 18),
-            ),
-            const SizedBox(height: 48),
-            _buildLabel('What is your timeframe for this?'),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                '1 Month', '3 Months', '6 Months', '1 Year', 'No deadline'
-              ].map((time) => ChoiceChip(
-                label: Text(time),
-                selected: _timeframe == time,
-                onSelected: (selected) {
-                  setState(() => _timeframe = selected ? time : null);
-                },
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              )).toList(),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel('What is one specific goal you have?'),
+                    TextField(
+                      controller: _goalController,
+                      maxLines: 2,
+                      decoration: const InputDecoration(hintText: 'e.g., Run 5km without stopping, Read 12 books'),
+                    ),
+                    const SizedBox(height: 32),
+                    _buildLabel('What is your timeframe for this?'),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        '1 Month', '3 Months', '6 Months', '1 Year', 'No deadline'
+                      ].map((time) => ChoiceChip(
+                        label: Text(time),
+                        selected: _timeframe == time,
+                        onSelected: (selected) {
+                          setState(() => _timeframe = selected ? time : null);
+                        },
+                      )).toList(),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -267,82 +275,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final fullDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     return _FadeInPage(
-      child: Padding(
-        padding: const EdgeInsets.all(32.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Design your routine.',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+      child: ListView(
+        padding: const EdgeInsets.all(24.0),
+        children: [
+          const SizedBox(height: 48),
+          Text(
+            'Design your routine.',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 32),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildLabel('Preferred time of day'),
+                  Row(
+                    children: [
+                      _buildScheduleCard('Morning', Icons.wb_sunny_outlined),
+                      const SizedBox(width: 12),
+                      _buildScheduleCard('Afternoon', Icons.wb_cloudy_outlined),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _buildScheduleCard('Evening', Icons.nights_stay_outlined),
+                      const SizedBox(width: 12),
+                      _buildScheduleCard('Anytime', Icons.access_time),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  _buildLabel('Preferred working days'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(7, (index) {
+                      final isSelected = _preferredDays.contains(fullDays[index]);
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            if (isSelected) {
+                              _preferredDays.remove(fullDays[index]);
+                            } else {
+                              _preferredDays.add(fullDays[index]);
+                            }
+                          });
+                        },
+                        child: CircleAvatar(
+                          radius: 20,
+                          backgroundColor: isSelected 
+                            ? AppTheme.primary 
+                            : AppTheme.background,
+                          child: Text(
+                            days[index],
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : AppTheme.textSecondary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 32),
+                  _buildLabel('Frequency: ${_frequency.toInt()} times per week'),
+                  Slider(
+                    value: _frequency,
+                    min: 1,
+                    max: 7,
+                    divisions: 6,
+                    activeColor: AppTheme.primary,
+                    inactiveColor: AppTheme.primary.withValues(alpha: 0.2),
+                    onChanged: (val) {
+                      setState(() => _frequency = val);
+                    },
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 32),
-            _buildLabel('Preferred time of day'),
-            Row(
-              children: [
-                _buildScheduleCard('Morning', Icons.wb_sunny_outlined),
-                const SizedBox(width: 12),
-                _buildScheduleCard('Afternoon', Icons.wb_cloudy_outlined),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _buildScheduleCard('Evening', Icons.nights_stay_outlined),
-                const SizedBox(width: 12),
-                _buildScheduleCard('Anytime', Icons.access_time),
-              ],
-            ),
-            const SizedBox(height: 48),
-            _buildLabel('Preferred working days'),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(7, (index) {
-                final isSelected = _preferredDays.contains(fullDays[index]);
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      if (isSelected) {
-                        _preferredDays.remove(fullDays[index]);
-                      } else {
-                        _preferredDays.add(fullDays[index]);
-                      }
-                    });
-                  },
-                  child: CircleAvatar(
-                    radius: 20,
-                    backgroundColor: isSelected 
-                      ? Theme.of(context).colorScheme.primary 
-                      : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    child: Text(
-                      days[index],
-                      style: TextStyle(
-                        color: isSelected 
-                          ? Theme.of(context).colorScheme.onPrimary 
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 48),
-            _buildLabel('Frequency: ${_frequency.toInt()} times per week'),
-            Slider(
-              value: _frequency,
-              min: 1,
-              max: 7,
-              divisions: 6,
-              onChanged: (val) {
-                setState(() => _frequency = val);
-              },
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -350,23 +363,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildPage4Style() {
     return _FadeInPage(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.all(24.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'How you work best.',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 32),
             _buildLabel('Preferred progress style'),
             _buildStyleCard('Data Driven', 'Strict metrics, charts, and streaks', Icons.bar_chart),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             _buildStyleCard('Gentle Guidance', 'Soft reminders and flexible tracking', Icons.spa),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             _buildStyleCard('Action Oriented', 'Just give me my daily to-do list', Icons.check_circle_outline),
           ],
         ),
@@ -378,27 +389,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildLabel(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: const EdgeInsets.only(bottom: 16.0),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
-        ),
+        style: Theme.of(context).textTheme.titleLarge,
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.all(20),
     );
   }
 
@@ -407,29 +402,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _preferredSchedule = title),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
             color: isSelected 
-              ? Theme.of(context).colorScheme.primaryContainer 
-              : Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
+              ? AppTheme.primary.withValues(alpha: 0.05)
+              : AppTheme.background,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected 
-                ? Theme.of(context).colorScheme.primary 
-                : Colors.transparent,
+              color: isSelected ? AppTheme.primary : Colors.transparent,
               width: 2,
             ),
           ),
           child: Column(
             children: [
-              Icon(icon, color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey),
+              Icon(icon, color: isSelected ? AppTheme.primary : AppTheme.textSecondary),
               const SizedBox(height: 8),
               Text(
                 title, 
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey.shade700,
+                  color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
                 ),
               ),
             ],
@@ -443,30 +437,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final isSelected = _progressStyle == title;
     return GestureDetector(
       onTap: () => setState(() => _progressStyle = title),
-      child: Container(
-        padding: const EdgeInsets.all(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: isSelected 
-            ? Theme.of(context).colorScheme.primaryContainer 
-            : Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
+          color: AppTheme.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected 
-              ? Theme.of(context).colorScheme.primary 
-              : Colors.transparent,
+            color: isSelected ? AppTheme.primary : AppTheme.textSecondary.withValues(alpha: 0.1),
             width: 2,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
+          ]
         ),
         child: Row(
           children: [
-            Icon(icon, color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey, size: 32),
+            Icon(icon, color: isSelected ? AppTheme.primary : AppTheme.textSecondary, size: 32),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text(subtitle, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                  Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 4),
+                  Text(subtitle, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                 ],
               ),
             ),

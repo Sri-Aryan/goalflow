@@ -1,26 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../goals/data/goal_repository.dart';
 import '../../goals/domain/goal.dart';
+import '../../actions/data/action_repository.dart';
+import '../../actions/domain/action_item.dart';
+import '../../goals/application/progress_service.dart';
 
 final goalsProvider = FutureProvider.autoDispose<List<Goal>>((ref) async {
-  final repo = ref.watch(goalRepositoryProvider);
-  return repo.getAllGoals();
+  return ref.watch(goalRepositoryProvider).getAllGoals();
+});
+
+final allActionsProvider = FutureProvider.autoDispose<List<ActionItem>>((ref) async {
+  return ref.watch(actionRepositoryProvider).getAllActions();
+});
+
+final userProfileProvider = FutureProvider.autoDispose<String>((ref) async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getString('userName') ?? 'Friend';
 });
 
 class HomeDashboard extends ConsumerWidget {
   const HomeDashboard({super.key});
 
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'Ahead': return Colors.blue;
+      case 'On Track': return Colors.green;
+      case 'Needs Attention': return Colors.orange;
+      case 'Behind': return Colors.red;
+      case 'Completed': return Colors.purple;
+      default: return Colors.grey;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final goalsAsync = ref.watch(goalsProvider);
+    final actionsAsync = ref.watch(allActionsProvider);
+    final userAsync = ref.watch(userProfileProvider);
+    final progressService = ref.watch(progressServiceProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Dashboard'),
+        title: userAsync.when(
+          data: (name) => Text('${_getGreeting()}, $name!', style: const TextStyle(fontWeight: FontWeight.bold)),
+          loading: () => const Text('My Dashboard'),
+          error: (error, stackTrace) => const Text('My Dashboard'),
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.person_outline), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.calendar_today), onPressed: () => context.push('/schedule')),
+          IconButton(icon: const Icon(Icons.book), onPressed: () => context.push('/reflection')),
         ],
       ),
       body: goalsAsync.when(
@@ -39,28 +77,99 @@ class HomeDashboard extends ConsumerWidget {
               ),
             );
           }
-          return ListView.builder(
+
+          final allActions = actionsAsync.value ?? [];
+          final consistency = progressService.calculateConsistency(allActions);
+
+          // Get Today's actions (dummy logic: any active action for now if due date is today, or just top 3 active)
+          final todaysActions = allActions.where((a) => a.status != 'completed' && a.status != 'missed').take(3).toList();
+
+          return ListView(
             padding: const EdgeInsets.all(16),
-            itemCount: goals.length,
-            itemBuilder: (context, index) {
-              final goal = goals[index];
-              return Card(
+            children: [
+              // Progress Summary
+              Card(
+                color: Theme.of(context).colorScheme.primaryContainer,
                 elevation: 0,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                margin: const EdgeInsets.only(bottom: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(16),
-                  title: Text(goal.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Text('${goal.category} • ${goal.status.toUpperCase()}', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('30-Day Consistency', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          Text('Keep it up!', style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer)),
+                        ],
+                      ),
+                      Text('$consistency%', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+                    ],
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/goal/${goal.id}'),
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: 24),
+              
+              // Today's Actions
+              Text('Today\'s Focus', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              if (todaysActions.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Text('No actions scheduled for today. You can relax!'),
+                )
+              else
+                ...todaysActions.map((a) => Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: const Icon(Icons.circle_outlined),
+                    title: Text(a.title),
+                    subtitle: Text(a.priority.toUpperCase()),
+                  ),
+                )),
+              
+              const SizedBox(height: 24),
+              
+              // Active Goals
+              Text('Active Goals', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              ...goals.map((goal) {
+                final goalActions = allActions.where((a) => a.goalId == goal.id).toList();
+                final status = progressService.calculateGoalStatus(goal, goalActions);
+                
+                return Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(16),
+                    title: Text(goal.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _getStatusColor(status).withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(status, style: TextStyle(color: _getStatusColor(status), fontWeight: FontWeight.bold, fontSize: 12)),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(goal.category, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                        ],
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/goal/${goal.id}'),
+                  ),
+                );
+              }),
+            ],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
