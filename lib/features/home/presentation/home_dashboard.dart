@@ -186,7 +186,9 @@ class HomeDashboard extends ConsumerWidget {
       ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/create-goal'),
+        onPressed: () => context.push('/create-goal').then((_) {
+          ref.invalidate(goalsProvider);
+        }),
         icon: const Icon(Icons.add),
         label: const Text('Add Goal'),
       ),
