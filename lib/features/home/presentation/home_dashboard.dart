@@ -7,6 +7,8 @@ import '../../goals/domain/goal.dart';
 import '../../actions/data/action_repository.dart';
 import '../../actions/domain/action_item.dart';
 import '../../goals/application/progress_service.dart';
+import '../../../core/widgets/gradient_background.dart';
+import '../../../core/theme/app_theme.dart';
 
 final goalsProvider = FutureProvider.autoDispose<List<Goal>>((ref) async {
   return ref.watch(goalRepositoryProvider).getAllGoals();
@@ -50,29 +52,36 @@ class HomeDashboard extends ConsumerWidget {
     final progressService = ref.watch(progressServiceProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        centerTitle: false,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black),
         title: userAsync.when(
-          data: (name) => Text('${_getGreeting()}, $name!', style: const TextStyle(fontWeight: FontWeight.bold)),
-          loading: () => const Text('My Dashboard'),
-          error: (error, stackTrace) => const Text('My Dashboard'),
+          data: (name) => Text('${_getGreeting()}!', style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+          loading: () => const Text('My Dashboard', style: TextStyle(color: Colors.black)),
+          error: (error, stackTrace) => const Text('My Dashboard', style: TextStyle(color: Colors.black)),
         ),
         actions: [
+          IconButton(icon: const Icon(Icons.settings), onPressed: () => context.push('/settings')),
           IconButton(icon: const Icon(Icons.calendar_today), onPressed: () => context.push('/schedule')),
           IconButton(icon: const Icon(Icons.book), onPressed: () => context.push('/reflection')),
         ],
       ),
-      body: goalsAsync.when(
+      body: GradientBackground(
+        child: goalsAsync.when(
         data: (goals) {
           if (goals.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.flag_outlined, size: 64, color: Colors.grey.shade400),
+                  Icon(Icons.flag_outlined, size: 64, color: AppTheme.primary),
                   const SizedBox(height: 16),
-                  Text('No goals yet.', style: TextStyle(fontSize: 18, color: Colors.grey.shade600)),
+                  Text('No goals yet.', style: TextStyle(fontSize: 18, color: AppTheme.textSecondary)),
                   const SizedBox(height: 8),
-                  const Text('Tap + to create your first goal.'),
+                  Text('Tap + to create your first goal.', style: TextStyle(color: AppTheme.textSecondary)),
                 ],
               ),
             );
@@ -85,7 +94,12 @@ class HomeDashboard extends ConsumerWidget {
           final todaysActions = allActions.where((a) => a.status != 'completed' && a.status != 'missed').take(3).toList();
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.only(
+              top: MediaQuery.paddingOf(context).top + kToolbarHeight + 16,
+              left: 16,
+              right: 16,
+              bottom: 16,
+            ),
             children: [
               // Progress Summary
               Card(
@@ -111,17 +125,15 @@ class HomeDashboard extends ConsumerWidget {
               const SizedBox(height: 24),
               
               // Today's Actions
-              Text('Today\'s Focus', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              Text('Today\'s Focus', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.grey, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               if (todaysActions.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(8.0),
-                  child: Text('No actions scheduled for today. You can relax!'),
+                  child: Text('No actions scheduled for today. You can relax!',style: TextStyle(color: Colors.grey),),
                 )
               else
                 ...todaysActions.map((a) => Card(
-                  elevation: 0,
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     leading: const Icon(Icons.circle_outlined),
@@ -133,17 +145,14 @@ class HomeDashboard extends ConsumerWidget {
               const SizedBox(height: 24),
               
               // Active Goals
-              Text('Active Goals', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              Text('Active Goals', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.grey, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               ...goals.map((goal) {
                 final goalActions = allActions.where((a) => a.goalId == goal.id).toList();
                 final status = progressService.calculateGoalStatus(goal, goalActions);
                 
                 return Card(
-                  elevation: 0,
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                   margin: const EdgeInsets.only(bottom: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(16),
                     title: Text(goal.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
@@ -174,6 +183,7 @@ class HomeDashboard extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => Center(child: Text('Error: $err')),
+      ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/create-goal'),
