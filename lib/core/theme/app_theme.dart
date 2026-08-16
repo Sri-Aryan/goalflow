@@ -3,12 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Brand Colors
-  static const Color primary = Color(0xFF2E6F40); // Calm Green
-  static const Color primaryLight = Color(0xFF4CAF50); // Vibrant Green for accents/streaks
-  static const Color background = Color(0xFFF4F7F6); // Soft off-white
+  static const Color primary = Color(0xFF81C784); // Light Green
+  static const Color primaryLight = Color(0xFFAED581); // Lighter Green
+  static const Color background = Color(0xFFFFFFFF); // Pure white
   static const Color surface = Color(0xFFFFFFFF); // Pure white
-  static const Color textPrimary = Color(0xFF1C1C1E); // Near black
-  static const Color textSecondary = Color(0xFF6C757D); // Cool grey
+  static const Color textPrimary = Color(0xFF000000); // Pure black
+  static const Color textSecondary = Color(0xFF131212); // Dark grey
   static const Color error = Color(0xFFD32F2F); 
 
   static ThemeData get lightTheme {
