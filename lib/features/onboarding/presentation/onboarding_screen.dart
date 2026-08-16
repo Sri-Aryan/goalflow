@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/widgets/gradient_button.dart';
+import '../../../core/widgets/gradient_background.dart';
 import '../../../core/theme/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -80,7 +81,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
+      body: GradientBackground(
+        child: SafeArea(
         child: Column(
           children: [
             _buildProgressBar(),
@@ -104,6 +106,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             _buildBottomControls(),
           ],
         ),
+      ),
       ),
     );
   }
@@ -168,53 +171,54 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildPage1Welcome() {
     return _FadeInPage(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Let\'s get to know you.',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 32),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('What should we call you?'),
-                    TextField(
-                      controller: _nameController,
-                      decoration: const InputDecoration(hintText: 'Your preferred name'),
-                    ),
-                    const SizedBox(height: 32),
-                    _buildLabel('What is your main objective right now?'),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        'Health & Fitness',
-                        'Career & Business',
-                        'Learning & Skills',
-                        'Personal Finance',
-                        'Mental Wellbeing',
-                        'Relationships'
-                      ].map((obj) => ChoiceChip(
-                        label: Text(obj),
-                        selected: _mainObjective == obj,
-                        onSelected: (selected) {
-                          setState(() => _mainObjective = selected ? obj : null);
-                        },
-                      )).toList(),
-                    ),
-                  ],
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Let\'s get to know you.',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 32),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildLabel('What should we call you?'),
+                      TextField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(hintText: 'Your preferred name'),
+                      ),
+                      const SizedBox(height: 32),
+                      _buildLabel('What is your main objective right now?'),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          'Health & Fitness',
+                          'Career & Business',
+                          'Learning & Skills',
+                          'Personal Finance',
+                          'Relationships'
+                        ].map((obj) => ChoiceChip(
+                          label: Text(obj),
+                          selected: _mainObjective == obj,
+                          onSelected: (selected) {
+                            setState(() => _mainObjective = selected ? obj : null);
+                          },
+                        )).toList(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -222,49 +226,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildPage2TheGoal() {
     return _FadeInPage(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Set your intention.',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 32),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('What is one specific goal you have?'),
-                    TextField(
-                      controller: _goalController,
-                      maxLines: 2,
-                      decoration: const InputDecoration(hintText: 'e.g., Run 5km without stopping, Read 12 books'),
-                    ),
-                    const SizedBox(height: 32),
-                    _buildLabel('What is your timeframe for this?'),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        '1 Month', '3 Months', '6 Months', '1 Year', 'No deadline'
-                      ].map((time) => ChoiceChip(
-                        label: Text(time),
-                        selected: _timeframe == time,
-                        onSelected: (selected) {
-                          setState(() => _timeframe = selected ? time : null);
-                        },
-                      )).toList(),
-                    ),
-                  ],
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Set your intention.',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 32),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildLabel('What is one specific goal you have?'),
+                      TextField(
+                        controller: _goalController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(hintText: 'e.g., Run 5km without stopping, Read 12 books'),
+                      ),
+                      const SizedBox(height: 32),
+                      _buildLabel('What is your timeframe for this?'),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          '1 Month', '3 Months', '6 Months', '1 Year', 'No deadline'
+                        ].map((time) => ChoiceChip(
+                          label: Text(time),
+                          selected: _timeframe == time,
+                          onSelected: (selected) {
+                            setState(() => _timeframe = selected ? time : null);
+                          },
+                        )).toList(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -362,24 +368,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildPage4Style() {
     return _FadeInPage(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'How you work best.',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 32),
-            _buildLabel('Preferred progress style'),
-            _buildStyleCard('Data Driven', 'Strict metrics, charts, and streaks', Icons.bar_chart),
-            const SizedBox(height: 16),
-            _buildStyleCard('Gentle Guidance', 'Soft reminders and flexible tracking', Icons.spa),
-            const SizedBox(height: 16),
-            _buildStyleCard('Action Oriented', 'Just give me my daily to-do list', Icons.check_circle_outline),
-          ],
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'How you work best.',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 32),
+              _buildLabel('Preferred progress style'),
+              _buildStyleCard('Data Driven', 'Strict metrics, charts, and streaks', Icons.bar_chart),
+              const SizedBox(height: 16),
+              _buildStyleCard('Gentle Guidance', 'Soft reminders and flexible tracking', Icons.spa),
+              const SizedBox(height: 16),
+              _buildStyleCard('Action Oriented', 'Just give me my daily to-do list', Icons.check_circle_outline),
+            ],
+          ),
         ),
       ),
     );
